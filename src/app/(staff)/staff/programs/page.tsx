@@ -1,7 +1,6 @@
 "use client"; // we're using state now, so this must be a client component
 
 import { useState } from "react";
-import type { Program } from "@/types/models";
 import { programs } from "@/data/sample";
 import { DAY_LABEL } from "@/data/helpers";
 import ProgramForm, { type ProgramWithDates } from "@/components/ProgramForm";
@@ -14,7 +13,7 @@ export default function Page() {
   // Program -> edit form for the program
   // "new" -> empty form
   // null -> no form
-  const [editing, setEditing] = useState<Program | "new" | null>(null);
+  const [editing, setEditing] = useState<ProgramWithDates | "new" | null>(null);
   // Save: add a new program, or replace the edited one, then close the form
 
   const handleSave = (saved: ProgramWithDates) => {
@@ -36,6 +35,7 @@ export default function Page() {
             <th>Days</th>
             <th>Time</th>
             <th>Fellows needed</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -50,11 +50,14 @@ export default function Page() {
                 {p.start}-{p.end}
               </td>
               <td>{p.fellowsNeeded}</td>
+              <td>
+                <button onClick={() => setEditing(p)}>Edit</button>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-      {/* placeholder for the form, we build the real one next */}
+      {/* program form */}
       {editing !== null && (
         <ProgramForm
           key={editing === "new" ? "new" : editing.id}
