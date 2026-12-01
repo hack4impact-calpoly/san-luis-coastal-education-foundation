@@ -4,16 +4,23 @@ import { useState } from "react";
 import type { Program } from "@/types/models";
 import { programs } from "@/data/sample";
 import { DAY_LABEL } from "@/data/helpers";
+import ProgramForm, { type ProgramWithDates } from "@/components/ProgramForm";
 
 export default function Page() {
   //list starts with sample data, saving (callign setlist) whenever we save
-  const [list, setList] = useState<Program[]>(programs);
+  const [list, setList] = useState<ProgramWithDates[]>(programs.map((p) => ({ ...p, startDate: "", endDate: "" })));
 
   // which form is open?:
   // Program -> edit form for the program
   // "new" -> empty form
   // null -> no form
   const [editing, setEditing] = useState<Program | "new" | null>(null);
+  // Save: add a new program, or replace the edited one, then close the form
+
+  const handleSave = (saved: ProgramWithDates) => {
+    setList(editing === "new" ? [...list, saved] : list.map((p) => (p.id === saved.id ? saved : p)));
+    setEditing(null);
+  };
 
   return (
     <div>
@@ -49,10 +56,12 @@ export default function Page() {
       </table>
       {/* placeholder for the form, we build the real one next */}
       {editing !== null && (
-        <div>
-          <p>{editing === "new" ? "New program" : `Editing ${editing.name}`}</p>
-          <button onClick={() => setEditing(null)}>Cancel</button>
-        </div>
+        <ProgramForm
+          key={editing === "new" ? "new" : editing.id}
+          program={editing === "new" ? null : editing}
+          onSave={handleSave}
+          onCancel={() => setEditing(null)}
+        />
       )}
     </div>
   );
