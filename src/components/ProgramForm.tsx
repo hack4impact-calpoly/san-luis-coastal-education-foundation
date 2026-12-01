@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DayOfWeek, Program } from "@/types/models";
 import { DAY_LABEL } from "@/data/helpers";
 
@@ -16,6 +16,14 @@ type Props = {
 };
 
 export default function ProgramForm({ program, onSave, onCancel }: Props) {
+  // a handle to the <dialog> element so we can open it
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // open the popup as soon as the form appears
+  useEffect(() => {
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+  }, []);
+
   // each field starts as the program's value, or empty for a new program
   const [name, setName] = useState(program?.name ?? "");
   const [school, setSchool] = useState(program?.school ?? "");
@@ -45,72 +53,74 @@ export default function ProgramForm({ program, onSave, onCancel }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>{program ? "Edit program" : "New program"}</h2>
+    <dialog ref={dialogRef} onClose={onCancel}>
+      <form onSubmit={handleSubmit}>
+        <h2>{program ? "Edit program" : "New program"}</h2>
 
-      <div>
-        <label>
-          Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
-        </label>
-      </div>
-
-      <div>
-        <label>
-          School / location
-          <input value={school} onChange={(e) => setSchool(e.target.value)} required />
-        </label>
-      </div>
-
-      <div>
-        Days
-        {DAYS.map((day) => (
-          <label key={day}>
-            <input type="checkbox" checked={days.includes(day)} onChange={() => toggleDay(day)} />
-            {DAY_LABEL[day]}
+        <div>
+          <label>
+            Name
+            <input value={name} onChange={(e) => setName(e.target.value)} required />
           </label>
-        ))}
-      </div>
+        </div>
 
-      <div>
-        <label>
-          Start time
-          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} required />
-        </label>
-        <label>
-          End time
-          <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} required />
-        </label>
-      </div>
+        <div>
+          <label>
+            School / location
+            <input value={school} onChange={(e) => setSchool(e.target.value)} required />
+          </label>
+        </div>
 
-      <div>
-        <label>
-          Start date
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </label>
-        <label>
-          End date
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-        </label>
-      </div>
+        <div>
+          Days
+          {DAYS.map((day) => (
+            <label key={day}>
+              <input type="checkbox" checked={days.includes(day)} onChange={() => toggleDay(day)} />
+              {DAY_LABEL[day]}
+            </label>
+          ))}
+        </div>
 
-      <div>
-        <label>
-          Fellows needed
-          <input
-            type="number"
-            min={1}
-            value={fellowsNeeded}
-            onChange={(e) => setFellowsNeeded(Number(e.target.value))}
-            required
-          />
-        </label>
-      </div>
+        <div>
+          <label>
+            Start time
+            <input type="time" value={start} onChange={(e) => setStart(e.target.value)} required />
+          </label>
+          <label>
+            End time
+            <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} required />
+          </label>
+        </div>
 
-      <button type="submit">Save</button>
-      <button type="button" onClick={onCancel}>
-        Cancel
-      </button>
-    </form>
+        <div>
+          <label>
+            Start date
+            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </label>
+          <label>
+            End date
+            <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </label>
+        </div>
+
+        <div>
+          <label>
+            Fellows needed
+            <input
+              type="number"
+              min={1}
+              value={fellowsNeeded}
+              onChange={(e) => setFellowsNeeded(Number(e.target.value))}
+              required
+            />
+          </label>
+        </div>
+
+        <button type="submit">Save</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </form>
+    </dialog>
   );
 }
