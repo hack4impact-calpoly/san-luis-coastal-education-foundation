@@ -21,6 +21,11 @@ export default function Page() {
     setEditing(null);
   };
 
+  // Delete: remove the program with this id from the list
+  const handleDelete = (id: string) => {
+    setList(list.filter((p) => p.id !== id));
+  };
+
   return (
     <div>
       <h1>Programs</h1>
@@ -52,6 +57,7 @@ export default function Page() {
               <td>{p.fellowsNeeded}</td>
               <td>
                 <button onClick={() => setEditing(p)}>Edit</button>
+                <button onClick={() => handleDelete(p.id)}>Delete</button>
               </td>
             </tr>
           ))}
