@@ -18,14 +18,16 @@ export default function Page() {
   // Save: add a new program, or replace the edited one, then close the form
 
   const handleSave = (saved: Program) => {
-    setList(editing === "new" ? [...list, saved] : list.map((p) => (p.id === saved.id ? saved : p)));
+    const isNew = editing === "new";
+    // "prev" is the latest list, so back-to-back updates can't overwrite each other
+    setList((prev) => (isNew ? [...prev, saved] : prev.map((p) => (p.id === saved.id ? saved : p))));
     setEditing(null);
   };
 
   // Delete: ask first, then remove the program from the list
   const handleDelete = (p: Program) => {
     if (window.confirm(`Delete ${p.name} at ${p.school}?`)) {
-      setList(list.filter((x) => x.id !== p.id));
+      setList((prev) => prev.filter((x) => x.id !== p.id));
     }
   };
 
