@@ -30,14 +30,23 @@ export default function ProgramForm({ program, onSave, onCancel }: Props) {
   const [startDate, setStartDate] = useState(program?.startDate ?? "");
   const [endDate, setEndDate] = useState(program?.endDate ?? "");
   const [fellowsNeeded, setFellowsNeeded] = useState(program?.fellowsNeeded ?? 1);
+  const [error, setError] = useState(""); // message shown when Save is blocked, empty = no error
 
   // the result is now reordered mon to friday, re-checking doesn't put it at th end anymore
   const toggleDay = (day: DayOfWeek) => {
     const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
     setDays(DAYS.filter((d) => next.includes(d)));
+    setError(""); // they changed the days, so clear the old message
   };
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault(); // stop the browser from reloading the page
+
+    // checkboxes can't use "required", so check by hand that at least one day is picked
+    if (days.length === 0) {
+      setError("Pick at least one day.");
+      return;
+    }
+
     onSave({
       id: program?.id ?? `prog_${Date.now()}`, // keep the id when editing, make one when new
       name,
@@ -78,6 +87,7 @@ export default function ProgramForm({ program, onSave, onCancel }: Props) {
               {DAY_LABEL[day]}
             </label>
           ))}
+          {error && <p role="alert">{error}</p>}
         </div>
 
         <div>
