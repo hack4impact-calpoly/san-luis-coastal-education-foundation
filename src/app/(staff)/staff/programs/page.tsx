@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { programs } from "@/data/sample";
 import { DAY_LABEL } from "@/data/helpers";
-import ProgramForm, { type ProgramWithDates } from "@/components/ProgramForm";
+import type { Program } from "@/types/models";
+import ProgramForm from "@/components/ProgramForm";
 
 export default function Page() {
   //list starts with sample data, saving (callign setlist) whenever we save
-  const [list, setList] = useState<ProgramWithDates[]>(programs.map((p) => ({ ...p, startDate: "", endDate: "" })));
+  const [list, setList] = useState<Program[]>(programs);
 
   // which form is open?:
   // Program -> edit form for the program
   // "new" -> empty form
   // null -> no form
-  const [editing, setEditing] = useState<ProgramWithDates | "new" | null>(null);
+  const [editing, setEditing] = useState<Program | "new" | null>(null);
   // Save: add a new program, or replace the edited one, then close the form
 
-  const handleSave = (saved: ProgramWithDates) => {
+  const handleSave = (saved: Program) => {
     setList(editing === "new" ? [...list, saved] : list.map((p) => (p.id === saved.id ? saved : p)));
     setEditing(null);
   };

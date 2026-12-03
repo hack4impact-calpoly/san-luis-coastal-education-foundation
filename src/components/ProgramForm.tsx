@@ -4,14 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { DayOfWeek, Program } from "@/types/models";
 import { DAY_LABEL } from "@/data/helpers";
 
-// the shared Program type has no dates, so we add the two the form needs
-export type ProgramWithDates = Program & { startDate: string; endDate: string };
-
 const DAYS: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri"];
 
 type Props = {
-  program: ProgramWithDates | null; // null = new program, otherwise the one being edited
-  onSave: (program: ProgramWithDates) => void;
+  program: Program | null; // null = new program, otherwise the one being edited
+  onSave: (program: Program) => void;
   onCancel: () => void;
 };
 
@@ -48,8 +45,8 @@ export default function ProgramForm({ program, onSave, onCancel }: Props) {
       days,
       start,
       end,
-      startDate,
-      endDate,
+      startDate: startDate || null, // an empty date input becomes null
+      endDate: endDate || null,
       fellowsNeeded,
     });
   };
