@@ -22,9 +22,11 @@ export default function Page() {
     setEditing(null);
   };
 
-  // Delete: remove the program with this id from the list
-  const handleDelete = (id: string) => {
-    setList(list.filter((p) => p.id !== id));
+  // Delete: ask first, then remove the program from the list
+  const handleDelete = (p: Program) => {
+    if (window.confirm(`Delete ${p.name} at ${p.school}?`)) {
+      setList(list.filter((x) => x.id !== p.id));
+    }
   };
 
   return (
@@ -58,7 +60,7 @@ export default function Page() {
               <td>{p.fellowsNeeded}</td>
               <td>
                 <button onClick={() => setEditing(p)}>Edit</button>
-                <button onClick={() => handleDelete(p.id)}>Delete</button>
+                <button onClick={() => handleDelete(p)}>Delete</button>
               </td>
             </tr>
           ))}
