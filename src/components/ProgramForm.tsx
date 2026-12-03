@@ -34,9 +34,11 @@ export default function ProgramForm({ program, onSave, onCancel }: Props) {
   const [endDate, setEndDate] = useState(program?.endDate ?? "");
   const [fellowsNeeded, setFellowsNeeded] = useState(program?.fellowsNeeded ?? 1);
 
-  // checking a day adds it to the list, unchecking removes it
-  const toggleDay = (day: DayOfWeek) => setDays(days.includes(day) ? days.filter((d) => d !== day) : [...days, day]);
-
+  // the result is now reordered mon to friday, re-checking doesn't put it at th end anymore
+  const toggleDay = (day: DayOfWeek) => {
+    const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day];
+    setDays(DAYS.filter((d) => next.includes(d)));
+  };
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault(); // stop the browser from reloading the page
     onSave({
