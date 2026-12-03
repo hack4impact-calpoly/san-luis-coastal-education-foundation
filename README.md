@@ -8,6 +8,7 @@ Constraint-based volunteer matching and adaptive scheduling platform for SLCEF.
   - [Purpose](#purpose)
   - [Team](#team)
 - [Getting Started And Contributing](#getting-started-and-contributing)
+- [Supabase Setup](#supabase-setup)
 
 ## Overview
 
@@ -41,3 +42,21 @@ The San Luis Coastal Education Foundation team consists of 15 Cal Poly students.
 Visit [getting-started.md](docs/getting-started.md) on info for how to set up this repo.
 
 Visit [contributing.md](docs/contributing.md) on info for how to contribute to this repo.
+
+## Supabase Setup
+
+1. Copy `.env.example` to `.env.local` and fill in the values from the Supabase dashboard (Project Settings → API Keys and Data API).
+2. Link the CLI to the project:
+   ```bash
+   npx supabase link --project-ref <project-ref>
+   ```
+3. Apply the migrations in `supabase/migrations`:
+   ```bash
+   npx supabase db push
+   ```
+4. Regenerate the database types (writes `src/types/database.ts`):
+   ```bash
+   npm run db:types
+   ```
+
+> **Never import `src/lib/supabase/admin.ts` in client code.** It uses `SUPABASE_SECRET_KEY`, which bypasses Row Level Security. Use `src/lib/supabase/client.ts` in Client Components and `src/lib/supabase/server.ts` on the server.
