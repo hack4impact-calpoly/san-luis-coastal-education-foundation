@@ -48,6 +48,8 @@ export const programs: Program[] = [
     days: ["tue"],
     start: "15:00",
     end: "16:00",
+    startDate: "2026-09-08",
+    endDate: "2026-12-11",
     fellowsNeeded: 2,
   },
   {
@@ -57,6 +59,8 @@ export const programs: Program[] = [
     days: ["thu"],
     start: "15:00",
     end: "16:00",
+    startDate: "2026-09-10",
+    endDate: "2026-12-10",
     fellowsNeeded: 2,
   },
   {
@@ -66,6 +70,8 @@ export const programs: Program[] = [
     days: ["wed"],
     start: "14:30",
     end: "15:30",
+    startDate: "2026-09-16",
+    endDate: "2026-11-18",
     fellowsNeeded: 1,
   },
   {
@@ -75,6 +81,8 @@ export const programs: Program[] = [
     days: ["mon", "wed"],
     start: "15:00",
     end: "16:00",
+    startDate: "2026-10-05",
+    endDate: "2026-12-16",
     fellowsNeeded: 2,
   },
 ];

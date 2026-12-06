@@ -10,16 +10,19 @@
     "lint:fix": "eslint --fix",
     "format": "prettier --write .",
     "test": "echo 'Install vitest (or another unit test suite) to use this command.'",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:types": "supabase gen types typescript --linked > src/types/database.ts"
   },
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
-    "mongoose": "^9.11.4",
-    "next": "16.4.3",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "next": "16.5.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
@@ -27,12 +30,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "postcss": "^8.5.32",
     "prettier": "^3.9.10",
+    "supabase": "^3.5.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5"
   }

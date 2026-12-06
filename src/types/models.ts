@@ -58,6 +58,8 @@ export interface Program {
   days: DayOfWeek[];
   start: string;
   end: string;
+  startDate: string | null; // first day the program runs, null = not set
+  endDate: string | null; // last day the program runs, null = not set
   fellowsNeeded: number;
 }
 
