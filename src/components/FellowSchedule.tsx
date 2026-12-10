@@ -7,9 +7,15 @@ import {
   getFellowAssignments,
   getProgram,
   programHoursPerWeek,
+  getWeeklyHours,
 } from "@/data/helpers";
 import { MOCK_FELLOW_ID } from "@/data/sample";
 import { Assignment, Program } from "@/types/models";
+
+const primaryButtonClass =
+  "cursor-pointer rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
+const secondaryButtonClass =
+  "cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
 
 function formatTime(t: string) {
   const [h, m] = t.split(":").map(Number);
@@ -38,10 +44,6 @@ export default function FellowSchedule() {
     return () => clearTimeout(timer);
   }, [message]);
 
-  const totalHours = assignments
-    .filter((a) => a.response !== "declined")
-    .reduce((sum, a) => sum + programHoursPerWeek(getProgram(a.programId)!), 0);
-
   const selected = assignments.find((a) => a.id === selectedId);
   const selectedProgram = selected ? getProgram(selected.programId) : null;
 
@@ -61,9 +63,11 @@ export default function FellowSchedule() {
       <header className="space-y-2">
         <h1>My Schedule</h1>
         <p>
-          <strong>Total hours per week:</strong> {totalHours}
+          <strong>Total hours per week:</strong> {getWeeklyHours(assignments)}
         </p>
-        {message && <p role="status">{message}</p>}
+        <p role="status" className="min-h-6">
+          {message}
+        </p>
       </header>
 
       <section className="space-y-3">
@@ -78,7 +82,6 @@ export default function FellowSchedule() {
                 <th className="px-3 py-2 text-left">School</th>
                 <th className="px-3 py-2 text-left">Day</th>
                 <th className="px-3 py-2 text-left">Time</th>
-                <th className="px-3 py-2 text-left">Location</th>
                 <th className="px-3 py-2 text-left">Status</th>
                 <th className="px-3 py-2 text-left">Actions</th>
               </tr>
@@ -92,15 +95,32 @@ export default function FellowSchedule() {
                     <td className="px-3 py-2">{p.school}</td>
                     <td className="px-3 py-2">{formatDays(p)}</td>
                     <td className="px-3 py-2">{formatTimeRange(p)}</td>
-                    <td className="px-3 py-2">{p.school}</td>
                     <td className="px-3 py-2">{ASSIGNMENT_RESPONSE_LABEL[a.response].label}</td>
                     <td className="px-3 py-2">
                       <div className="flex gap-3">
-                        <button onClick={() => setSelectedId(a.id)}>Details</button>
+                        <button
+                          className={secondaryButtonClass}
+                          aria-label={`Details for ${p.name}`}
+                          onClick={() => setSelectedId(a.id)}
+                        >
+                          Details
+                        </button>
                         {a.response === "pending" && (
                           <>
-                            <button onClick={() => respond(a.id, "accepted")}>Accept</button>
-                            <button onClick={() => respond(a.id, "declined")}>Decline</button>
+                            <button
+                              className={primaryButtonClass}
+                              aria-label={`Accept ${p.name}`}
+                              onClick={() => respond(a.id, "accepted")}
+                            >
+                              Accept
+                            </button>
+                            <button
+                              className={secondaryButtonClass}
+                              aria-label={`Decline ${p.name}`}
+                              onClick={() => respond(a.id, "declined")}
+                            >
+                              Decline
+                            </button>
                           </>
                         )}
                       </div>
@@ -132,7 +152,9 @@ export default function FellowSchedule() {
             <dt>Status</dt>
             <dd>{ASSIGNMENT_RESPONSE_LABEL[selected.response].label}</dd>
           </dl>
-          <button onClick={() => setSelectedId(null)}>Close</button>
+          <button className={secondaryButtonClass} onClick={() => setSelectedId(null)}>
+            Close
+          </button>
         </section>
       )}
 
@@ -144,20 +166,24 @@ export default function FellowSchedule() {
             </label>
             <textarea
               id="change-reason"
-              className="block w-full max-w-md p-2"
+              className="block w-full max-w-md p-2 border border-gray-400"
               rows={4}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
             <div className="flex gap-3">
-              <button onClick={sendRequest} disabled={!reason.trim()}>
+              <button className={primaryButtonClass} onClick={sendRequest} disabled={!reason.trim()}>
                 Send
               </button>
-              <button onClick={() => setRequestOpen(false)}>Cancel</button>
+              <button className={secondaryButtonClass} onClick={() => setRequestOpen(false)}>
+                Cancel
+              </button>
             </div>
           </div>
         ) : (
-          <button onClick={() => setRequestOpen(true)}>Request a change</button>
+          <button className={secondaryButtonClass} onClick={() => setRequestOpen(true)}>
+            Request a change
+          </button>
         )}
       </section>
     </div>
