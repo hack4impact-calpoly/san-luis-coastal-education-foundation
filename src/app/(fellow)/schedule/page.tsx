@@ -1,3 +1,5 @@
+import FellowSchedule from "@/components/FellowSchedule";
+
 export default function Page() {
-  return <h1>Schedule</h1>;
+  return <FellowSchedule />;
 }
