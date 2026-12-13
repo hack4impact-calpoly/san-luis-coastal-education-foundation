@@ -18,9 +18,9 @@ export function programHoursPerWeek(p: Program): number {
 export const getFellowAssignments = (fellowId: string): Assignment[] =>
   assignments.filter((a) => a.fellowId === fellowId && a.state === "published");
 
-/** Assigned hours per week: published, not declined. */
-export const getWeeklyHours = (fellowId: string): number =>
-  getFellowAssignments(fellowId)
+/** Assigned hours per week: unpublished or published, excluding declined. Pass in data from getFellowAssignments to exclude unpublished */
+export const getWeeklyHours = (assignmentArr: Assignment[]): number =>
+  assignmentArr
     .filter((a) => a.response !== "declined")
     .reduce((sum, a) => sum + programHoursPerWeek(getProgram(a.programId)!), 0);
 
