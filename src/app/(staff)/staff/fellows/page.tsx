@@ -1,30 +1,43 @@
-import { assignments, fellows, programs } from "@/data/sample";
+"use client";
 
-function toHours(time: string) {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours + minutes / 60;
-}
-
-function getAssignedHours(fellowId: string) {
-  let total = 0;
-  for (const assignment of assignments) {
-    if (assignment.fellowId !== fellowId) continue;
-    if (assignment.state !== "published") continue;
-    if (assignment.response === "declined") continue;
-
-    const program = programs.find((p) => p.id === assignment.programId);
-    if (program) {
-      const sessionLength = toHours(program.end) - toHours(program.start);
-      total += sessionLength * program.days.length;
-    }
-  }
-  return total;
-}
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { fellows } from "@/data/sample";
+import { getFellowAssignments, getWeeklyHours } from "@/data/helpers";
 
 export default function FellowsPage() {
+  const router = useRouter();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+
+  const filteredFellows = fellows.filter((fellow) => {
+    const matchesSearch =
+      fellow.name.toLowerCase().includes(search.toLowerCase()) ||
+      fellow.email.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = status === "all" || fellow.status === status;
+    return matchesSearch && matchesStatus;
+  });
+
   return (
-    <main className="p-6">
+    <div className="p-6">
       <h1 className="mb-6 text-2xl font-bold">Fellows</h1>
+
+      <div className="mb-4 flex gap-4">
+        <input
+          type="text"
+          placeholder="Search by name"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="rounded border p-2"
+        />
+
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded border p-2">
+          <option value="all">All Statuses</option>
+          <option value="approved">Approved</option>
+          <option value="pending">Pending</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
       <table className="w-full border text-left">
         <thead>
           <tr className="border-b" bg-gray-100>
@@ -35,18 +48,31 @@ export default function FellowsPage() {
           </tr>
         </thead>
         <tbody>
-          {fellows.map((fellow) => (
-            <tr key={fellow.id} className="border-b">
-              <td className="p-2">{fellow.name}</td>
-              <td className="p-2">{fellow.email}</td>
-              <td className="p-2">
-                <span>{fellow.status}</span>
+          {filteredFellows.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="p-4 text-center">
+                No fellows found.
               </td>
-              <td className="p-2">{getAssignedHours(fellow.id)}</td>
             </tr>
-          ))}
+          ) : (
+            filteredFellows.map((fellow) => (
+              <tr
+                key={fellow.id}
+                onClick={() => router.push(`/staff/fellows/${fellow.id}`)}
+                className="cursor-pointer border-b hover:bg-gray-50"
+              >
+                <td className="p-2">{fellow.name}</td>
+                <td className="p-2">{fellow.email}</td>
+                <td className="p-2">
+                  {/* swap for StatusBadge component once merged */}
+                  <span>{fellow.status}</span>
+                </td>
+                <td className="p-2">{getWeeklyHours(getFellowAssignments(fellow.id))}</td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
-    </main>
+    </div>
   );
 }

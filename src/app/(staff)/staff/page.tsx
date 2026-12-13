@@ -1,4 +1,5 @@
-import { assignments, fellows, programs } from "@/data/sample";
+import { fellows } from "@/data/sample";
+import { getCoverage, getFellowAssignments, getWeeklyHours } from "@/data/helpers";
 
 function Card({ label, value }: { label: string; value: number }) {
   return (
@@ -10,29 +11,15 @@ function Card({ label, value }: { label: string; value: number }) {
 }
 
 export default function StaffDashboardPage() {
-  const activeAssignments = assignments.filter((a) => a.state === "published" && a.response !== "declined");
-
   const totalFellows = fellows.length;
 
   const pendingApprovals = fellows.filter((f) => f.status === "pending").length;
 
-  let programsNeedingFellows = 0;
-  for (const program of programs) {
-    const fellowsInProgram = activeAssignments.filter((a) => a.programId === program.id).length;
+  const programsNeedingFellows = getCoverage("published").filter((c) => c.filled < c.needed).length;
 
-    if (fellowsInProgram < program.fellowsNeeded) {
-      programsNeedingFellows++;
-    }
-  }
-
-  let fellowsLowOnHours = 0;
-  for (const fellow of fellows) {
-    const theirAssignments = activeAssignments.filter((a) => a.fellowId === fellow.id).length;
-
-    if (fellow.status == "approved" && theirAssignments == 0) {
-      fellowsLowOnHours++;
-    }
-  }
+  const fellowsLowOnHours = fellows.filter(
+    (f) => f.status === "approved" && getWeeklyHours(getFellowAssignments(f.id)) < f.weeklyHoursGoal,
+  ).length;
 
   return (
     <main className="p-6">
