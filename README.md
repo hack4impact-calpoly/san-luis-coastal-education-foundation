@@ -36,6 +36,7 @@ The San Luis Coastal Education Foundation team consists of 15 Cal Poly students.
 - [Tharini Senthil](https://www.linkedin.com/in/tharinisenthil/) - Software Developer
 - [Preston Silva](https://www.linkedin.com/in/preston-silva) - Software Developer
 - [Dorsey Campbell](https://www.linkedin.com/dorseycampbell) - Software Developer
+- [Dane Stilinovich](https://www.linkedin.com/in/dane-stilinovich-081248317) - Software Developer
 
 ## Getting Started And Contributing
 
